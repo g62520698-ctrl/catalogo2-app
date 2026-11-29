@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+
+    <title>Catálogo de Flores e Plantas</title>
+    <meta name="robots" content="noindex, nofollow" />
+
+    <!-- Mesmo visual de app instalado (PWA) -->
+    <meta name="theme-color" content="#16a34a" />
+    <link rel="manifest" href="/manifest.json" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Catálogo Flores" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%2316a34a'/%3E%3Ctext y='.9em' font-size='75' x='12' fill='white'%3E🌸%3C/text%3E%3C/svg%3E" />
+
+    <style>
+      html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: #071810; }
+      body {
+        display: flex; align-items: center; justify-content: center;
+        padding: env(safe-area-inset-top, 0) 24px env(safe-area-inset-bottom, 0);
+        box-sizing: border-box;
+        background: linear-gradient(160deg, #071810 0%, #0d2318 50%, #071810 100%);
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        color: #e8fdf0;
+      }
+      .card { width: 100%; max-width: 360px; text-align: center; }
+      .icon { font-size: 76px; line-height: 1; margin-bottom: 18px; }
+      .badge {
+        display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .04em;
+        padding: 5px 12px; border-radius: 999px; margin-bottom: 16px;
+        color: #fca5a5; background: rgba(239,68,68,.12); border: 1px solid rgba(239,68,68,.35);
+      }
+      h1 { font-size: 24px; line-height: 1.25; margin: 0 0 10px; font-weight: 800; }
+      p  { font-size: 15px; line-height: 1.55; margin: 0 0 8px; color: #a7d4b6; }
+      .small { font-size: 12.5px; color: #6b9e7e; }
+      button {
+        margin-top: 22px; width: 100%; padding: 14px; border: 0; border-radius: 14px;
+        font-size: 15px; font-weight: 700; color: #fff; cursor: pointer;
+        background: linear-gradient(135deg, #22c55e, #15803d);
+        box-shadow: 0 4px 20px rgba(34,197,94,.35);
+        display: flex; align-items: center; justify-content: center; gap: 10px;
+      }
+      button:disabled { opacity: .7; cursor: default; }
+      .spin {
+        width: 16px; height: 16px; border-radius: 50%; display: none;
+        border: 2px solid rgba(255,255,255,.4); border-top-color: #fff; animation: r .8s linear infinite;
+      }
+      button.loading .spin { display: inline-block; }
+      @keyframes r { to { transform: rotate(360deg); } }
+      #retryMsg { min-height: 20px; margin-top: 14px; font-size: 13px; color: #fcd34d; }
+      #contato { margin-top: 18px; }
+    </style>
+  </head>
+  <body>
+    <main class="card" role="alert">
+      <div class="icon">🥀</div>
+      <div class="badge">Erro 503 · Serviço indisponível</div>
+      <h1>Ops! Algo deu errado</h1>
+      <p>O sistema está com uma instabilidade temporária e não está conseguindo carregar no momento.</p>
+      <p>Já estamos trabalhando na correção. Tente novamente mais tarde.</p>
+
+      <button id="retry" type="button"><span class="spin"></span><span id="retryLabel">Tentar novamente</span></button>
+      <div id="retryMsg" aria-live="polite"></div>
+
+      <p id="contato" class="small" hidden></p>
+    </main>
+
+    <script>
+      /* ── CONFIGURAÇÃO (opcional) ─────────────────────────────────────────
+         Para exibir um contato de urgência na tela, preencha abaixo.
+         Ex.: const CONTATO = 'Urgências: WhatsApp (41) 99999-9999';
+         Deixe vazio ('') para não mostrar nada. */
+      const CONTATO = '';
+
+      if (CONTATO) {
+        const el = document.getElementById('contato');
+        el.textContent = CONTATO; el.hidden = false;
+      }
+
+      /* "Tentar novamente": simula uma nova tentativa de conexão */
+      const btn = document.getElementById('retry');
+      const label = document.getElementById('retryLabel');
+      const msg = document.getElementById('retryMsg');
+      btn.addEventListener('click', () => {
+        msg.textContent = '';
+        btn.disabled = true; btn.classList.add('loading'); label.textContent = 'Conectando...';
+        setTimeout(() => {
+          btn.disabled = false; btn.classList.remove('loading'); label.textContent = 'Tentar novamente';
+          msg.textContent = 'Ainda não foi possível conectar. Tente novamente em alguns minutos.';
+        }, 2000);
+      });
+
+      /* Mantém o service worker atual (o app instalado continua abrindo normalmente) */
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {});
+        });
+      }
+    </script>
+  </body>
+</html>
